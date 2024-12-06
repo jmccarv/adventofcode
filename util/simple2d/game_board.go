@@ -13,6 +13,16 @@ type GBCell struct {
 	Val rune
 }
 
+type GBString []GBCell
+
+func (s GBString) String() string {
+	var ret strings.Builder
+	for _, cell := range s {
+		ret.WriteRune(cell.Val)
+	}
+	return ret.String()
+}
+
 func (c GBCell) String() string {
 	return string(c.Val)
 }
@@ -93,14 +103,14 @@ func (gb *GameBoard) String() string {
 // Return a string from the game board up to a maximum length
 // Starts at cell and moves in direction
 // Stops at the first empty or out of bounds cell
-func (gb *GameBoard) StringAt(cell GBCell, direction Point, maxLen int) string {
-	var s strings.Builder
+func (gb *GameBoard) StringAt(cell GBCell, direction Point, maxLen int) GBString {
+	var s GBString
 	for cell.Val != 0 && !gb.CellEmpty(cell) && maxLen > 0 {
-		s.WriteRune(cell.Val)
+		s = append(s, cell)
 		cell = gb.Cell(cell.Loc.Add(direction))
 		maxLen--
 	}
-	return s.String()
+	return s
 }
 
 func (gb *GameBoard) Dump() string {

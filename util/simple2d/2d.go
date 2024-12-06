@@ -57,6 +57,10 @@ type Box struct {
 	TL, BR Point
 }
 
+func BoxFromPoints(a, b Point) Box {
+	return Box{TL: a.Min(b), BR: a.Max(b)}
+}
+
 func (b1 Box) Overlaps(b Bounder) bool {
 	b2 := b.Bounds()
 	if b1.BR.X < b2.TL.X || b1.TL.X > b2.BR.X {

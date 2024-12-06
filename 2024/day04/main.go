@@ -24,7 +24,7 @@ func main() {
 		for _, d := range []s2d.Point{{-1, -1}, {1, -1}, {1, 1}, {-1, 1}} {
 			s := gb.StringAt(cell, d, 3)
 			if s.String() == "MAS" {
-				found[s[1].Loc]++
+				found[s[1].Loc]++ //s[1] is the 'A' where the words cross
 				if found[s[1].Loc] == 2 {
 					p2++
 				}

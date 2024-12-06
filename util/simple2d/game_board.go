@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"slices"
+	"strings"
 )
 
 type GBCell struct {
@@ -24,7 +25,7 @@ func (c GBCell) Equals(d GBCell) bool {
 	return c.Loc.Equals(d.Loc) && c.Val == d.Val
 }
 
-// game boards are expected to be square
+// game boards are expected to be rectangular
 type GameBoard struct {
 	Max   Point
 	Empty rune
@@ -57,12 +58,27 @@ func (gb *GameBoard) Cols() int {
 	return gb.Max.X + 1
 }
 
+func (gb *GameBoard) CellID(c GBCell) int {
+	return (c.Loc.Y)*gb.Cols() + c.Loc.X + 1
+}
+
+func (gb *GameBoard) Cell(at Point) GBCell {
+	if !gb.Bounds().Contains(at) {
+		return GBCell{}
+	}
+	return gb.Cells[at.Y][at.X]
+}
+
+func (gb *GameBoard) CellEmpty(c GBCell) bool {
+	return c.Val == gb.Empty
+}
+
 func (gb *GameBoard) Bounds() Box {
 	return Box{TL: Point{0, 0}, BR: gb.Max}
 }
 
 func (gb *GameBoard) String() string {
-	ret := fmt.Sprintf("Rows: %d Cols: %d Max: %+v Empty '%v'\n", gb.Rows(), gb.Cols(), gb.Max, gb.Empty)
+	ret := fmt.Sprintf("Rows: %d Cols: %d Max: %+v Empty '%c'\n", gb.Rows(), gb.Cols(), gb.Max, gb.Empty)
 	for _, r := range gb.Cells {
 		if ret != "" {
 			ret += "\n"
@@ -74,8 +90,21 @@ func (gb *GameBoard) String() string {
 	return ret
 }
 
+// Return a string from the game board up to a maximum length
+// Starts at cell and moves in direction
+// Stops at the first empty or out of bounds cell
+func (gb *GameBoard) StringAt(cell GBCell, direction Point, maxLen int) string {
+	var s strings.Builder
+	for cell.Val != 0 && !gb.CellEmpty(cell) && maxLen > 0 {
+		s.WriteRune(cell.Val)
+		cell = gb.Cell(cell.Loc.Add(direction))
+		maxLen--
+	}
+	return s.String()
+}
+
 func (gb *GameBoard) Dump() string {
-	ret := fmt.Sprintf("Rows: %d Cols: %d Max: %+v Empty '%v'\n", gb.Rows(), gb.Cols(), gb.Max, gb.Empty)
+	ret := fmt.Sprintf("Rows: %d Cols: %d Max: %+v Empty '%c'\n", gb.Rows(), gb.Cols(), gb.Max, gb.Empty)
 	for _, r := range gb.Cells {
 		if ret != "" {
 			ret += "\n"
@@ -135,6 +164,25 @@ func (gb *GameBoard) Flat() []GBCell {
 	var ret []GBCell
 	for _, r := range gb.Cells {
 		ret = append(ret, r...)
+	}
+	return ret
+}
+
+func (gb *GameBoard) Find(val rune) (GBCell, bool) {
+	for _, cell := range gb.Flat() {
+		if cell.Val == val {
+			return cell, true
+		}
+	}
+	return GBCell{}, false
+}
+
+func (gb *GameBoard) FindAll(val rune) []GBCell {
+	var ret []GBCell
+	for _, cell := range gb.Flat() {
+		if cell.Val == val {
+			ret = append(ret, cell)
+		}
 	}
 	return ret
 }

@@ -35,6 +35,10 @@ func (c GBCell) Equals(d GBCell) bool {
 	return c.Loc.Equals(d.Loc) && c.Val == d.Val
 }
 
+func (c GBCell) Valid() bool {
+	return c.Val != 0
+}
+
 // game boards are expected to be rectangular
 type GameBoard struct {
 	Max   Point
@@ -77,6 +81,15 @@ func (gb *GameBoard) Cell(at Point) GBCell {
 		return GBCell{}
 	}
 	return gb.Cells[at.Y][at.X]
+}
+
+func (gb *GameBoard) SetVal(at Point, to rune) GBCell {
+	if !gb.Bounds().Contains(at) {
+		return GBCell{}
+	}
+	c := gb.Cells[at.Y][at.X]
+	gb.Cells[at.Y][at.X].Val = to
+	return c
 }
 
 func (gb *GameBoard) CellEmpty(c GBCell) bool {

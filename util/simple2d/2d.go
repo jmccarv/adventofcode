@@ -14,6 +14,12 @@ type Point struct {
 	X, Y int
 }
 
+type Direction struct {
+	Point
+}
+
+func (p Point) Direction() Direction { return Direction{Point{direction(p.X), direction(p.Y)}} }
+
 func (p Point) Add(q Point) Point {
 	return Point{X: p.X + q.X, Y: p.Y + q.Y}
 }
@@ -51,6 +57,36 @@ func (p Point) Bounds() Box {
 // AB = √( (x2-x1)^2 + (y2-y1)^2 + (z2-z1)^2 )
 func (p Point) Distance(q Point) float64 {
 	return math.Sqrt(math.Pow(float64(q.X-p.X), 2) + math.Pow(float64(q.Y-q.Y), 2))
+}
+
+func direction(d int) int {
+	if d < 0 {
+		return -1
+	} else if d > 0 {
+		return 1
+	}
+	return 0
+}
+
+// Rotate by deg, positive=clockwise nagative=counterclockwise
+func (d Direction) Rotate(deg int) Direction {
+	rot := map[Direction]Direction{
+		Direction{Point{0, -1}}: Direction{Point{1, 0}},
+		Direction{Point{1, 0}}:  Direction{Point{0, 1}},
+		Direction{Point{0, 1}}:  Direction{Point{-1, 0}},
+		Direction{Point{-1, 0}}: Direction{Point{0, -1}}}
+
+	if deg%90 != 0 {
+		return d
+	}
+	deg %= 360
+	if deg < 0 {
+		deg = 360 - deg
+	}
+	for ; deg > 0; deg -= 90 {
+		d = rot[d]
+	}
+	return d
 }
 
 type Box struct {

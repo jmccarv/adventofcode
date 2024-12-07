@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"os"
+	"sync"
 
 	s2d "github.com/jmccarv/adventofcode/util/simple2d"
 )
@@ -31,42 +32,55 @@ func part1(gb *s2d.GameBoard, guard s2d.GBCell) int {
 	return len(gb.FindAll('X'))
 }
 
+func p2try(g *s2d.GameBoard, guard s2d.GBCell) bool {
+	facing := s2d.Direction{s2d.Point{0, -1}}
+	visited := map[s2d.Point]map[s2d.Direction]bool{}
+
+	visit := func(loc s2d.Point, facing s2d.Direction) {
+		_, ok := visited[loc]
+		if !ok {
+			visited[loc] = make(map[s2d.Direction]bool)
+		}
+		visited[loc][facing] = true
+		g.SetVal(loc, 'X')
+	}
+
+	for {
+		visit(guard.Loc, facing)
+		next := g.Cell(guard.Loc.Add(facing.Point))
+		if !next.Valid() {
+			return false
+		} else if _, seen := visited[next.Loc][facing]; seen {
+			return true
+		} else if next.Val == '#' {
+			facing = facing.Rotate(90)
+		} else {
+			guard = next
+		}
+	}
+}
+
 func part2(gb *s2d.GameBoard, start s2d.GBCell) int {
 	var p2 int
+	var mu sync.Mutex
+	var wg sync.WaitGroup
 
 	for _, c := range gb.Flat() {
 		if c.Val == '^' || c.Val == '#' {
 			continue
 		}
-		facing := s2d.Direction{s2d.Point{0, -1}}
 		g := gb.Clone()
 		g.SetVal(c.Loc, '#')
-		visited := map[s2d.Point]map[s2d.Direction]bool{}
-		guard := start
-
-		visit := func(loc s2d.Point, facing s2d.Direction) {
-			_, ok := visited[loc]
-			if !ok {
-				visited[loc] = make(map[s2d.Direction]bool)
-			}
-			visited[loc][facing] = true
-			g.SetVal(loc, 'X')
-		}
-
-		for {
-			visit(guard.Loc, facing)
-			next := g.Cell(guard.Loc.Add(facing.Point))
-			if !next.Valid() {
-				break
-			} else if _, seen := visited[next.Loc][facing]; seen {
+		wg.Add(1)
+		go func() {
+			if p2try(g, start) {
+				mu.Lock()
 				p2++
-				break
-			} else if next.Val == '#' {
-				facing = facing.Rotate(90)
-			} else {
-				guard = next
+				mu.Unlock()
 			}
-		}
+			wg.Done()
+		}()
 	}
+	wg.Wait()
 	return p2
 }

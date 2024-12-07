@@ -64,6 +64,19 @@ func ReadGameBoard(r io.Reader, empty rune) *GameBoard {
 	return &gb
 }
 
+func (gb *GameBoard) Clone() *GameBoard {
+	g := GameBoard{Max: gb.Max, Empty: gb.Empty}
+	g.Cells = make([][]GBCell, len(gb.Cells))
+	for y := range gb.Cells {
+		g.Cells[y] = make([]GBCell, len(gb.Cells[y]))
+		for x := range gb.Cells[y] {
+			g.Cells[y][x] = gb.Cells[y][x]
+		}
+		//g.Cells[y] = slices.Clone(gb.Cells[y])
+	}
+	return &g
+}
+
 func (gb *GameBoard) Rows() int {
 	return gb.Max.Y + 1
 }

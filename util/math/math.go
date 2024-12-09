@@ -83,3 +83,14 @@ func LCM[T constraints.Integer](nums ...T) T {
 	}
 	return ret
 }
+
+func Pow[T constraints.Integer](x T, y int) T {
+	if y == 0 {
+		return 1
+	}
+	r := x
+	for range y - 1 {
+		r *= x
+	}
+	return r
+}

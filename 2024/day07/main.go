@@ -11,6 +11,10 @@ import (
 	str "github.com/jmccarv/adventofcode/util/strutil"
 )
 
+// Using bitfields to represent all possible permutations of operations
+// Part one uses one bit per operation  (multply or add)
+// Part two uses two bits per operation (multiply, add, concatenate)
+
 func main() {
 	var p1, p2 int
 	s := bufio.NewScanner(os.Stdin)
@@ -21,12 +25,16 @@ func main() {
 		go func(text string) {
 			lr := strings.Split(text, ":")
 			val := str.Atoi(lr[0])
-			if part1(val, lr[1]) {
+			var nums []int
+			for _, s := range strings.Fields(lr[1]) {
+				nums = append(nums, str.Atoi(s))
+			}
+			if part1(val, nums) {
 				mu.Lock()
 				p1 += val
 				p2 += val
 				mu.Unlock()
-			} else if part2(val, lr[1]) {
+			} else if part2(val, nums) {
 				mu.Lock()
 				p2 += val
 				mu.Unlock()
@@ -39,11 +47,11 @@ func main() {
 	fmt.Println("Part2", p2)
 }
 
-func part1(val int, numList string) bool {
-	var nums []int
-	for _, s := range strings.Fields(numList) {
-		nums = append(nums, str.Atoi(s))
-	}
+func part1(val int, nums []int) bool {
+	// two possible operations (add and multiply)
+	// We'll use one bit to encode which operation we want to perform.
+	// Number of bits needed for all possible permutations is 2^n where n
+	// is the number of operations to perform.
 	ops := m.Pow(2, len(nums)-1)
 
 	for i := 0; i < ops; i++ {
@@ -90,16 +98,18 @@ func p2expr(ops int, nums []int) string {
 	return ret
 }
 
-func part2(val int, numList string) bool {
-	var nums []int
-	for _, s := range strings.Fields(numList) {
-		nums = append(nums, str.Atoi(s))
-	}
+func part2(val int, nums []int) bool {
+	// Part two has three possible operations: add, multiply, concatenate
+	// We now need two bits to encode which operation to perform. That means
+	// the number of bits needed for all possible permutations is 4^n
+	// 4, not 3,  because two bits can encode 4 values.
 	ops := m.Pow(4, len(nums)-1)
 
 next:
 	for i := 0; i < ops; i++ {
 		x := i
+		// Throw out any invalid operations.
+		// In our case, where both bits are set for any operation
 		for _ = range len(nums) - 1 {
 			if x&0x03 == 3 {
 				continue next

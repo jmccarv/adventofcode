@@ -109,6 +109,16 @@ func (gb *GameBoard) CellEmpty(c GBCell) bool {
 	return c.Val == gb.Empty
 }
 
+func (gb *GameBoard) PopulatedCells() []GBCell {
+	var ret []GBCell
+	for _, c := range gb.Flat() {
+		if !gb.CellEmpty(c) {
+			ret = append(ret, c)
+		}
+	}
+	return ret
+}
+
 func (gb *GameBoard) Bounds() Box {
 	return Box{TL: Point{0, 0}, BR: gb.Max}
 }

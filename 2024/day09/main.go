@@ -96,13 +96,10 @@ func part2(diskMap *list.List) int {
 		file := fileNode.Value.(*diskElement)
 
 		// Look for available free space before this element
-		//fmt.Printf("file: %#v\n", file)
 		free := findFreeSpace(diskMap.Front(), file.size)
 		if free == nil || m.Abs(free.Value.(*diskElement).id) >= file.id {
 			continue
 		}
-
-		//fmt.Printf("free: %#v\n", free.Value.(*diskElement))
 
 		movedFile := *file
 		free.Value.(*diskElement).size -= file.size
@@ -123,7 +120,6 @@ func checksum(diskMap *list.List) int {
 		de := n.Value.(*diskElement)
 		if de.typ == fileBlock {
 			for range de.size {
-				//fmt.Printf("%d*%d+", pos, de.id)
 				sum += pos * de.id
 				pos++
 			}
@@ -131,7 +127,6 @@ func checksum(diskMap *list.List) int {
 			pos += de.size
 		}
 	}
-	//fmt.Println()
 	return sum
 }
 

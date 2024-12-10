@@ -1,0 +1,131 @@
+package main
+
+import (
+	"bufio"
+	"container/list"
+	"fmt"
+	"os"
+
+	m "github.com/jmccarv/adventofcode/util/math"
+	str "github.com/jmccarv/adventofcode/util/strutil"
+)
+
+type blockType int
+
+const (
+	freeBlock blockType = iota
+	fileBlock
+)
+
+type diskElement struct {
+	typ  blockType
+	id   int
+	size int
+}
+
+func main() {
+	//var p1, p2 int
+	diskMap := list.New()
+	s := bufio.NewScanner(os.Stdin)
+	for s.Scan() {
+		id := 0
+		for i := 0; i < len(s.Text()); i += 2 {
+			diskMap.PushBack(&diskElement{fileBlock, id, str.Atoi(s.Text()[i : i+1])})
+			if i < len(s.Text())-1 {
+				diskMap.PushBack(&diskElement{freeBlock, -id, str.Atoi(s.Text()[i+1 : i+2])})
+			}
+			id++
+		}
+	}
+
+	remainNode := diskMap.Back()
+	freeNode := findFreeSpace(diskMap.Front())
+	remain := remainNode.Value.(*diskElement)
+	free := freeNode.Value.(*diskElement)
+	for remain.size > 0 && free.size > 0 {
+
+		moveAmt := m.Min(remain.size, free.size)
+		moved := *remain
+		moved.size = moveAmt
+		remain.size -= moveAmt
+		free.size -= moveAmt
+		diskMap.InsertBefore(&moved, freeNode)
+
+		if free.size == 0 {
+			e := freeNode.Next()
+			diskMap.Remove(freeNode)
+
+			freeNode = findFreeSpace(e)
+			if freeNode == nil {
+				break
+			}
+			free = freeNode.Value.(*diskElement)
+		}
+
+		if remain.size == 0 {
+			diskMap.Remove(remainNode)
+			remainNode = findNextRightFile(diskMap.Back())
+			if remainNode == nil {
+				break
+			}
+			remain = remainNode.Value.(*diskElement)
+		}
+	}
+	//dispMap(diskMap)
+
+	p1 := 0
+	pos := 0
+	for n := diskMap.Front(); n != nil; n = n.Next() {
+		de := n.Value.(*diskElement)
+		if de.typ == fileBlock {
+			for range de.size {
+				p1 += pos * de.id
+				pos++
+			}
+		}
+	}
+	fmt.Println("Part1", p1)
+}
+
+func dispMap(diskMap *list.List) {
+	for n := diskMap.Front(); n != nil; n = n.Next() {
+		de := n.Value.(*diskElement)
+		switch de.typ {
+		case freeBlock:
+			fmt.Print(".")
+		case fileBlock:
+			for range de.size {
+				fmt.Print(de.id)
+			}
+		}
+	}
+	fmt.Println()
+}
+
+func dumpList(diskMap *list.List) {
+	for e := diskMap.Front(); e != nil; e = e.Next() {
+		de := e.Value.(*diskElement)
+		fmt.Printf("%v ", de)
+	}
+	fmt.Println()
+}
+
+func findFreeSpace(from *list.Element) *list.Element {
+	for ; from != nil; from = from.Next() {
+		de := from.Value.(*diskElement)
+		if de.typ == freeBlock && de.size > 0 {
+			return from
+		}
+	}
+	return nil
+}
+
+func findNextRightFile(from *list.Element) *list.Element {
+	for ; from != nil; from = from.Prev() {
+		de := from.Value.(*diskElement)
+		if de.typ == fileBlock && de.size > 0 {
+			return from
+		}
+	}
+	return nil
+}

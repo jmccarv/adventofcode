@@ -24,22 +24,30 @@ type diskElement struct {
 }
 
 func main() {
-	//var p1, p2 int
-	diskMap := list.New()
+	p1Map := list.New()
+	p2Map := list.New()
+
 	s := bufio.NewScanner(os.Stdin)
 	for s.Scan() {
 		id := 0
 		for i := 0; i < len(s.Text()); i += 2 {
-			diskMap.PushBack(&diskElement{fileBlock, id, str.Atoi(s.Text()[i : i+1])})
+			p1Map.PushBack(&diskElement{fileBlock, id, str.Atoi(s.Text()[i : i+1])})
+			p2Map.PushBack(&diskElement{fileBlock, id, str.Atoi(s.Text()[i : i+1])})
 			if i < len(s.Text())-1 {
-				diskMap.PushBack(&diskElement{freeBlock, -id, str.Atoi(s.Text()[i+1 : i+2])})
+				p1Map.PushBack(&diskElement{freeBlock, -id, str.Atoi(s.Text()[i+1 : i+2])})
+				p2Map.PushBack(&diskElement{freeBlock, -id, str.Atoi(s.Text()[i+1 : i+2])})
 			}
 			id++
 		}
 	}
 
+	fmt.Println("Part1", part1(p1Map))
+	fmt.Println("Part2", part2(p2Map))
+}
+
+func part1(diskMap *list.List) int {
 	remainNode := diskMap.Back()
-	freeNode := findFreeSpace(diskMap.Front())
+	freeNode := findFreeSpace(diskMap.Front(), 1)
 	remain := remainNode.Value.(*diskElement)
 	free := freeNode.Value.(*diskElement)
 	for remain.size > 0 && free.size > 0 {
@@ -55,7 +63,7 @@ func main() {
 			e := freeNode.Next()
 			diskMap.Remove(freeNode)
 
-			freeNode = findFreeSpace(e)
+			freeNode = findFreeSpace(e, 1)
 			if freeNode == nil {
 				break
 			}
@@ -73,18 +81,58 @@ func main() {
 	}
 	//dispMap(diskMap)
 
-	p1 := 0
+	return checksum(diskMap)
+}
+
+func part2(diskMap *list.List) int {
+	var fileNodes []*list.Element
+	for fileNode := diskMap.Back(); fileNode != nil; fileNode = fileNode.Prev() {
+		if fileNode.Value.(*diskElement).typ == fileBlock {
+			fileNodes = append(fileNodes, fileNode)
+		}
+	}
+
+	for _, fileNode := range fileNodes {
+		file := fileNode.Value.(*diskElement)
+
+		// Look for available free space before this element
+		//fmt.Printf("file: %#v\n", file)
+		free := findFreeSpace(diskMap.Front(), file.size)
+		if free == nil || m.Abs(free.Value.(*diskElement).id) >= file.id {
+			continue
+		}
+
+		//fmt.Printf("free: %#v\n", free.Value.(*diskElement))
+
+		movedFile := *file
+		free.Value.(*diskElement).size -= file.size
+		file.typ = freeBlock
+		file.id = -file.id
+
+		diskMap.InsertBefore(&movedFile, free)
+		//dispMap(diskMap)
+	}
+	//dispMap(diskMap)
+	return checksum(diskMap)
+}
+
+func checksum(diskMap *list.List) int {
+	sum := 0
 	pos := 0
 	for n := diskMap.Front(); n != nil; n = n.Next() {
 		de := n.Value.(*diskElement)
 		if de.typ == fileBlock {
 			for range de.size {
-				p1 += pos * de.id
+				//fmt.Printf("%d*%d+", pos, de.id)
+				sum += pos * de.id
 				pos++
 			}
+		} else {
+			pos += de.size
 		}
 	}
-	fmt.Println("Part1", p1)
+	//fmt.Println()
+	return sum
 }
 
 func dispMap(diskMap *list.List) {
@@ -92,7 +140,9 @@ func dispMap(diskMap *list.List) {
 		de := n.Value.(*diskElement)
 		switch de.typ {
 		case freeBlock:
-			fmt.Print(".")
+			for range de.size {
+				fmt.Print(".")
+			}
 		case fileBlock:
 			for range de.size {
 				fmt.Print(de.id)
@@ -110,10 +160,10 @@ func dumpList(diskMap *list.List) {
 	fmt.Println()
 }
 
-func findFreeSpace(from *list.Element) *list.Element {
+func findFreeSpace(from *list.Element, minSpace int) *list.Element {
 	for ; from != nil; from = from.Next() {
 		de := from.Value.(*diskElement)
-		if de.typ == freeBlock && de.size > 0 {
+		if de.typ == freeBlock && de.size >= minSpace {
 			return from
 		}
 	}

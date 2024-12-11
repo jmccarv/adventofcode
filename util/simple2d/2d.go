@@ -10,22 +10,30 @@ type Bounder interface {
 	Bounds() Box
 }
 
+type Located interface {
+	GetX() int
+	GetY() int
+}
+
 type Point struct {
 	X, Y int
 }
 
 type Direction struct {
-	Point
+	x, y int
 }
 
-func (p Point) Direction() Direction { return Direction{Point{direction(p.X), direction(p.Y)}} }
+func (p Point) GetX() int { return p.X }
+func (p Point) GetY() int { return p.Y }
 
-func (p Point) Add(q Point) Point {
-	return Point{X: p.X + q.X, Y: p.Y + q.Y}
+func (p Point) Direction() Direction { return NewDirection(p.X, p.Y) }
+
+func (p Point) Add(q Located) Point {
+	return Point{X: p.X + q.GetX(), Y: p.Y + q.GetY()}
 }
 
-func (p Point) Sub(q Point) Point {
-	return Point{X: p.X - q.X, Y: p.Y - q.Y}
+func (p Point) Sub(q Located) Point {
+	return Point{X: p.X - q.GetX(), Y: p.Y - q.GetY()}
 }
 
 func (p Point) Min(q Point) Point {
@@ -40,8 +48,9 @@ func (p Point) Equals(q Point) bool {
 	return p.X == q.X && p.Y == q.Y
 }
 
-func (p Point) DirectionTo(q Point) Point {
-	return Point{X: sm.Cmp(q.X, p.X), Y: sm.Cmp(q.Y, p.Y)}
+func (p Point) DirectionTo(q Point) Direction {
+	//return Point{X: sm.Cmp(q.X, p.X), Y: sm.Cmp(q.Y, p.Y)}
+	return Direction{x: sm.Cmp(q.X, p.X), y: sm.Cmp(q.Y, p.Y)}
 }
 
 // Manhattan distance
@@ -59,22 +68,24 @@ func (p Point) Distance(q Point) float64 {
 	return math.Sqrt(math.Pow(float64(q.X-p.X), 2) + math.Pow(float64(q.Y-q.Y), 2))
 }
 
-func direction(d int) int {
-	if d < 0 {
-		return -1
-	} else if d > 0 {
-		return 1
-	}
-	return 0
+func NewDirection(x, y int) Direction {
+	return Direction{sm.Cmp(x, 0), sm.Cmp(y, 0)}
+}
+
+func (d Direction) GetX() int { return d.x }
+func (d Direction) GetY() int { return d.y }
+
+func (d Direction) Equals(e Direction) bool {
+	return d.x == e.x && d.y == e.y
 }
 
 // Rotate by deg, positive=clockwise nagative=counterclockwise
 func (d Direction) Rotate(deg int) Direction {
 	rot := map[Direction]Direction{
-		Direction{Point{0, -1}}: Direction{Point{1, 0}},
-		Direction{Point{1, 0}}:  Direction{Point{0, 1}},
-		Direction{Point{0, 1}}:  Direction{Point{-1, 0}},
-		Direction{Point{-1, 0}}: Direction{Point{0, -1}}}
+		{0, -1}: {1, 0},
+		{1, 0}:  {0, 1},
+		{0, 1}:  {-1, 0},
+		{-1, 0}: {0, -1}}
 
 	if deg%90 != 0 {
 		return d

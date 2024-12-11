@@ -22,10 +22,10 @@ func main() {
 }
 
 func part1(gb *s2d.GameBoard, guard s2d.GBCell) []s2d.GBCell {
-	facing := s2d.Direction{s2d.Point{0, -1}}
+	facing := s2d.NewDirection(0, -1)
 	for {
 		gb.SetVal(guard.Loc, 'X')
-		next := gb.Cell(guard.Loc.Add(facing.Point))
+		next := gb.Cell(guard.Loc.Add(facing))
 		if !next.Valid() {
 			break
 		} else if next.Val == '#' {
@@ -38,7 +38,7 @@ func part1(gb *s2d.GameBoard, guard s2d.GBCell) []s2d.GBCell {
 }
 
 func p2try(g *s2d.GameBoard, guard s2d.GBCell) bool {
-	facing := s2d.Direction{s2d.Point{0, -1}}
+	facing := s2d.NewDirection(0, -1)
 	visited := map[s2d.Point]map[s2d.Direction]bool{}
 
 	visit := func(loc s2d.Point, facing s2d.Direction) {
@@ -52,7 +52,7 @@ func p2try(g *s2d.GameBoard, guard s2d.GBCell) bool {
 
 	for {
 		visit(guard.Loc, facing)
-		next := g.Cell(guard.Loc.Add(facing.Point))
+		next := g.Cell(guard.Loc.Add(facing))
 		if !next.Valid() {
 			return false
 		} else if _, seen := visited[next.Loc][facing]; seen {

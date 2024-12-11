@@ -8,30 +8,30 @@ type Signed interface {
 	constraints.Signed | constraints.Float
 }
 
-func Max[T constraints.Ordered](a ...T) T {
+func Max[T constraints.Ordered](a ...T) (ret T) {
 	if len(a) < 1 {
-		return T(0)
+		return
 	}
-	ret := a[0]
+	ret = a[0]
 	for _, val := range a[1:] {
 		if val > ret {
 			ret = val
 		}
 	}
-	return ret
+	return
 }
 
-func Min[T constraints.Ordered](a ...T) T {
+func Min[T constraints.Ordered](a ...T) (ret T) {
 	if len(a) < 1 {
-		return T(0)
+		return
 	}
-	ret := a[0]
+	ret = a[0]
 	for _, val := range a[1:] {
 		if val < ret {
 			ret = val
 		}
 	}
-	return ret
+	return
 }
 
 func Cmp[T constraints.Ordered](a, b T) int {

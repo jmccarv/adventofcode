@@ -5,18 +5,19 @@ import (
 )
 
 type dirtest struct {
-	p, q, want Point
+	p, q Point
+	want Direction
 }
 
 func TestDirectionTo(t *testing.T) {
 	tests := []dirtest{
-		dirtest{Point{}, Point{3, -3}, Point{1, -1}},
-		dirtest{Point{}, Point{3, 3}, Point{1, 1}},
-		dirtest{Point{}, Point{-3, 3}, Point{-1, 1}},
-		dirtest{Point{}, Point{-3, -3}, Point{-1, -1}},
-		dirtest{Point{3, -3}, Point{3, -3}, Point{0, 0}},
-		dirtest{Point{-3, -3}, Point{3, -3}, Point{1, 0}},
-		dirtest{Point{3, 3}, Point{3, -3}, Point{0, -1}},
+		{Point{}, Point{3, -3}, Direction{1, -1}},
+		{Point{}, Point{3, 3}, Direction{1, 1}},
+		{Point{}, Point{-3, 3}, Direction{-1, 1}},
+		{Point{}, Point{-3, -3}, Direction{-1, -1}},
+		{Point{3, -3}, Point{3, -3}, Direction{0, 0}},
+		{Point{-3, -3}, Point{3, -3}, Direction{1, 0}},
+		{Point{3, 3}, Point{3, -3}, Direction{0, -1}},
 	}
 
 	for _, dt := range tests {

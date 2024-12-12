@@ -1,6 +1,6 @@
 module github.com/jmccarv/adventofcode
 
-go 1.22
+go 1.23
 
 require (
 	github.com/yourbasic/graph v0.0.0-20210606180040-8ecfec1c2869

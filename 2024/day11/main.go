@@ -2,86 +2,93 @@ package main
 
 import (
 	"bufio"
-	"container/list"
 	"fmt"
-	"os"
 	"strconv"
+
+	//"container/list"
+
+	"os"
+	"slices"
 	"strings"
 
+	m "github.com/jmccarv/adventofcode/util/math"
 	str "github.com/jmccarv/adventofcode/util/strutil"
 )
 
-type stone struct {
-	val int
-	str string
+type stoneState struct {
+	num    int
+	copies int
 }
 
 func main() {
-	line := list.New()
+	var stones []*stoneState
 
 	s := bufio.NewScanner(os.Stdin)
 	s.Scan()
 	for _, num := range strings.Fields(s.Text()) {
-		rock := fromString(num)
-		line.PushBack(rock)
+		stones = append(stones, &stoneState{str.Atoi(num), 1})
 	}
 
-	//dump(0, line)
 	for range 25 {
-		blink(line)
-		//dump(i+1, line)
+		stones = blink(stones)
+		stones = compact(stones)
 	}
-	fmt.Println("Part1", count(line))
+	fmt.Println("Part1", count(stones))
 
-	/* nope, not going to work
-	for i := range 75 - 25 {
-		blink(line)
-		fmt.Println(i, count(line))
+	for range 75 - 25 {
+		stones = blink(stones)
+		stones = compact(stones)
 	}
-	fmt.Println("Part2", count(line))
-	*/
+	fmt.Println("Part2", count(stones))
 }
 
-func count(line *list.List) (ret int) {
-	for node := line.Front(); node != nil; node = node.Next() {
-		ret++
+func count(stones []*stoneState) int {
+	ret := 0
+	for _, s := range stones {
+		ret += s.copies
 	}
-	return
+	return ret
 }
 
-func fromString(s string) stone {
-	return stone{str.Atoi(s), s}
-}
+func compact(stones []*stoneState) []*stoneState {
+	slices.SortFunc(stones, func(a, b *stoneState) int {
+		return m.Cmp(a.num, b.num)
+	})
 
-func fromNum(n int) stone {
-	return stone{n, strconv.Itoa(n)}
-}
-
-func blink(line *list.List) {
-	node := line.Front()
-	for node != nil {
-		next := node.Next()
-		s := node.Value.(stone)
-
-		if s.val == 0 {
-			node.Value = fromString("1")
-		} else if len(s.str)%2 == 0 {
-			l := string(s.str[0 : len(s.str)/2])
-			r := string(s.str[len(s.str)/2:])
-			node.Value = fromNum(str.Atoi(r)) // fromNum to remove any leading zeros
-			line.InsertBefore(fromNum(str.Atoi(l)), node)
+	i := 0
+	for j := 1; j < len(stones); j++ {
+		if stones[j].num == stones[i].num {
+			stones[i].copies += stones[j].copies
 		} else {
-			node.Value = fromNum(s.val * 2024)
+			i++
+			if i != j {
+				stones[i] = stones[j]
+			}
 		}
-
-		node = next
 	}
+	//fmt.Printf("compact: %d -> %d\n", len(stones), len(stones[:i+1]))
+
+	return stones[:i+1]
 }
 
-func dump(i int, line *list.List) {
-	fmt.Print(i, ":")
-	for node := line.Front(); node != nil; node = node.Next() {
-		fmt.Printf(" %v", node.Value.(stone))
+func blink(stones []*stoneState) []*stoneState {
+	for _, stone := range stones {
+		s := strconv.Itoa(stone.num)
+		if stone.num == 0 {
+			stone.num = 1
+		} else if len(s)%2 == 0 {
+			stone.num = str.Atoi(s[len(s)/2:])
+			stones = append(stones, &stoneState{str.Atoi(s[:len(s)/2]), stone.copies})
+		} else {
+			stone.num *= 2024
+		}
+	}
+	return stones
+}
+
+func dump(stones []*stoneState) {
+	for _, stone := range stones {
+		fmt.Printf("%v ", *stone)
 	}
 	fmt.Println()
 }

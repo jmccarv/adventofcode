@@ -85,8 +85,17 @@ func (gb *GameBoard) Cols() int {
 	return gb.Max.X + 1
 }
 
+// Cell ID starts at 1 for x=-0,y=0
 func (gb *GameBoard) CellID(c GBCell) int {
 	return (c.Loc.Y)*gb.Cols() + c.Loc.X + 1
+}
+
+func (gb *GameBoard) CellWithID(id int) GBCell {
+	if id < 1 {
+		return GBCell{}
+	}
+	id--
+	return gb.Cell(Point{id % gb.Cols(), id / gb.Cols()})
 }
 
 func (gb *GameBoard) Cell(at Point) GBCell {

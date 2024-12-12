@@ -5,8 +5,6 @@ import (
 	"fmt"
 	"strconv"
 
-	//"container/list"
-
 	"os"
 	"slices"
 	"strings"

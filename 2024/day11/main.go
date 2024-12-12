@@ -5,11 +5,11 @@ import (
 	"fmt"
 	"strconv"
 
+	"cmp"
 	"os"
 	"slices"
 	"strings"
 
-	m "github.com/jmccarv/adventofcode/util/math"
 	str "github.com/jmccarv/adventofcode/util/strutil"
 )
 
@@ -50,7 +50,7 @@ func count(stones []*stoneState) int {
 
 func compact(stones []*stoneState) []*stoneState {
 	slices.SortFunc(stones, func(a, b *stoneState) int {
-		return m.Cmp(a.num, b.num)
+		return cmp.Compare(a.num, b.num)
 	})
 
 	i := 0

@@ -36,6 +36,26 @@ func (p Point) Sub(q Located) Point {
 	return Point{X: p.X - q.GetX(), Y: p.Y - q.GetY()}
 }
 
+func (p Point) Mul(q Point) Point {
+	return Point{X: p.X * q.GetX(), Y: p.Y * q.GetY()}
+}
+
+func (p Point) Div(q Point) Point {
+	return Point{X: p.X / q.GetX(), Y: p.Y / q.GetY()}
+}
+
+func (p Point) Mod(q Point) Point {
+	return Point{X: p.X % q.GetX(), Y: p.Y % q.GetY()}
+}
+
+func (p Point) Scale(a int) Point {
+	if a >= 0 {
+		return Point{p.X * a, p.Y * a}
+	} else {
+		return Point{p.X / a, p.Y / a}
+	}
+}
+
 func (p Point) Min(q Point) Point {
 	return Point{X: sm.Min(p.X, q.X), Y: sm.Min(p.Y, q.Y)}
 }

@@ -52,7 +52,7 @@ func (p Point) Scale(a int) Point {
 	if a >= 0 {
 		return Point{p.X * a, p.Y * a}
 	} else {
-		return Point{p.X / a, p.Y / a}
+		return Point{p.X / -a, p.Y / -a}
 	}
 }
 

@@ -68,6 +68,11 @@ func (p Point) Equals(q Point) bool {
 	return p.X == q.X && p.Y == q.Y
 }
 
+// Mirror point p about point q
+func (p Point) Mirror(q Point) Point {
+	return q.Add(q.Sub(p))
+}
+
 func (p Point) DirectionTo(q Point) Direction {
 	//return Point{X: sm.Cmp(q.X, p.X), Y: sm.Cmp(q.Y, p.Y)}
 	return Direction{x: sm.Cmp(q.X, p.X), y: sm.Cmp(q.Y, p.Y)}

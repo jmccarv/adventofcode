@@ -47,13 +47,21 @@ type GameBoard struct {
 }
 
 func ReadGameBoard(r io.Reader, empty rune) *GameBoard {
-	gb := GameBoard{Empty: empty}
+	var lines []string
 	s := bufio.NewScanner(r)
-	y, x := 0, 0
 	for s.Scan() {
+		lines = append(lines, s.Text())
+	}
+	return GameBoardFromLines(lines, empty)
+}
+
+func GameBoardFromLines(lines []string, empty rune) *GameBoard {
+	gb := GameBoard{Empty: empty}
+	y, x := 0, 0
+	for _, l := range lines {
 		x = 0
 		var cells []GBCell
-		for _, r := range s.Text() {
+		for _, r := range l {
 			cells = append(cells, GBCell{Loc: Point{x, y}, Val: r})
 			x++
 		}
@@ -72,7 +80,6 @@ func (gb *GameBoard) Clone() *GameBoard {
 		for x := range gb.Cells[y] {
 			g.Cells[y][x] = gb.Cells[y][x]
 		}
-		//g.Cells[y] = slices.Clone(gb.Cells[y])
 	}
 	return &g
 }
@@ -98,15 +105,19 @@ func (gb *GameBoard) CellWithID(id int) GBCell {
 	return gb.Cell(Point{id % gb.Cols(), id / gb.Cols()})
 }
 
+func (gb *GameBoard) Contains(p Point) bool {
+	return gb.Bounds().Contains(p)
+}
+
 func (gb *GameBoard) Cell(at Point) GBCell {
-	if !gb.Bounds().Contains(at) {
+	if !gb.Contains(at) {
 		return GBCell{}
 	}
 	return gb.Cells[at.Y][at.X]
 }
 
 func (gb *GameBoard) SetVal(at Point, to rune) GBCell {
-	if !gb.Bounds().Contains(at) {
+	if !gb.Contains(at) {
 		return GBCell{}
 	}
 	c := gb.Cells[at.Y][at.X]

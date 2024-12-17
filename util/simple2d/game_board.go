@@ -145,9 +145,14 @@ func (gb *GameBoard) Bounds() Box {
 
 func (gb *GameBoard) String() string {
 	ret := fmt.Sprintf("Rows: %d Cols: %d Max: %+v Empty '%c'\n", gb.Rows(), gb.Cols(), gb.Max, gb.Empty)
-	for _, r := range gb.Cells {
+
+	ret += " "
+	for i := range gb.Max.X + 1 {
+		ret += fmt.Sprintf("%d", i%10)
+	}
+	for i, r := range gb.Cells {
 		if ret != "" {
-			ret += "\n"
+			ret += fmt.Sprintf("\n%d", i%10)
 		}
 		for _, c := range r {
 			ret += c.String()

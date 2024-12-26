@@ -248,6 +248,15 @@ func (gb *GameBoard) Find(val rune) (GBCell, bool) {
 	return GBCell{}, false
 }
 
+func (gb *GameBoard) MustFind(val rune) GBCell {
+	for _, cell := range gb.Flat() {
+		if cell.Val == val {
+			return cell
+		}
+	}
+	panic("Didn't find cell " + string(val))
+}
+
 func (gb *GameBoard) FindAll(val rune) []GBCell {
 	var ret []GBCell
 	for _, cell := range gb.Flat() {

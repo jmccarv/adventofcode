@@ -91,24 +91,13 @@ func main() {
 	start := gb.CellID(gb.MustFind('S')) * 4
 	exit := gb.CellID(gb.MustFind('E')) * 4
 
-	fmt.Println(gb)
-	for r := range 4 {
-		path, dist := graph.ShortestPath(g, start, exit+r)
-		fmt.Println(len(path), dist)
-		/*
-			for _, nid := range path {
-				fmt.Printf("%s %d -> ", cellForNode(gb, nid).Dump(), nid%4)
-			}
-			fmt.Println()
-		*/
+	//fmt.Println(gb)
+	_, dist := graph.ShortestPath(g, start, exit+3)
+	for r := range 3 {
+		_, d := graph.ShortestPath(g, start, exit+r)
+		if d < dist {
+			dist = d
+		}
 	}
-
-	/*
-		fmt.Println(graph.ShortestPath(g, start, exit))
-		fmt.Println(graph.ShortestPath(g, start, exit+1))
-		fmt.Println(graph.ShortestPath(g, start, exit+2))
-		fmt.Println(graph.ShortestPath(g, start, exit+3))
-	*/
-
-	//fmt.Println(start, exit)
+	fmt.Println(dist)
 }

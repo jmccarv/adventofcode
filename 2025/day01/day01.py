@@ -15,7 +15,7 @@ for line in lines:
         nr = -nr
     dial += nr
 
-    # Part2: how many times did we cross '0' during or at the end of the move?
+    # Part2: how many times did we hit '0' during or at the end of the move?
     if dial < 1:
         p2 += int(dial/-100)+1-(dp==0)
     elif dial > 99:
